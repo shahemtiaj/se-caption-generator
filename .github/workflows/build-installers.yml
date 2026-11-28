@@ -21,7 +21,7 @@ env:
 jobs:
   mac:
     name: macOS package
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -103,9 +103,14 @@ jobs:
       - name: Fetch engine (whisper.cpp + FFmpeg LGPL)
         run: |
           New-Item -ItemType Directory -Force engine\win, work | Out-Null
-          Write-Host "whisper.cpp $env:WHISPER_TAG assets:"
-          gh release view $env:WHISPER_TAG -R ggml-org/whisper.cpp --json assets --jq '.assets[].name'
-          gh release download $env:WHISPER_TAG -R ggml-org/whisper.cpp -p 'whisper-bin-x64.zip' -D work
+          # Prebuilt Windows binaries: the pinned tag if it has them, else the newest release that does
+          $rels = gh api "repos/ggml-org/whisper.cpp/releases?per_page=20" | ConvertFrom-Json
+          foreach ($r in $rels | Select-Object -First 6) { Write-Host "$($r.tag_name): $(($r.assets | ForEach-Object name) -join ', ')" }
+          $rel = $rels | Where-Object { $_.tag_name -eq $env:WHISPER_TAG -and ($_.assets.name -contains 'whisper-bin-x64.zip') } | Select-Object -First 1
+          if (-not $rel) { $rel = $rels | Where-Object { $_.assets.name -contains 'whisper-bin-x64.zip' } | Select-Object -First 1 }
+          if (-not $rel) { throw "No whisper.cpp release with whisper-bin-x64.zip" }
+          Write-Host "Using whisper.cpp $($rel.tag_name) for Windows"
+          gh release download $rel.tag_name -R ggml-org/whisper.cpp -p 'whisper-bin-x64.zip' -D work
           Expand-Archive work\whisper-bin-x64.zip work\whisper
           $cli = Get-ChildItem work\whisper -Recurse -Filter whisper-cli.exe | Select-Object -First 1
           if (-not $cli) { throw "whisper-cli.exe not in whisper-bin-x64.zip" }
