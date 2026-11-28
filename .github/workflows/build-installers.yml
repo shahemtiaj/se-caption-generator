@@ -1,0 +1,204 @@
+name: Build installers
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a GitHub release with the installers'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  WHISPER_TAG: v1.9.4
+  MODEL_URL: https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin
+  MODEL_SIZE: '487601967'
+
+jobs:
+  mac:
+    name: macOS package
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Whisper model
+        uses: actions/cache@v4
+        with:
+          path: ggml-small.bin
+          key: model-ggml-small-v1
+          enableCrossOsArchive: true
+
+      - name: Download Whisper model
+        run: |
+          [ -f ggml-small.bin ] || curl -fL --retry 3 -o ggml-small.bin "$MODEL_URL"
+          test "$(stat -f%z ggml-small.bin)" = "$MODEL_SIZE"
+
+      - name: Build engine (whisper.cpp + FFmpeg, universal)
+        run: bash build-mac-engine.sh
+
+      - name: Build package
+        run: bash installer/mac/build-pkg.sh
+
+      - name: Test - install the package
+        run: |
+          sudo installer -pkg dist/SE-Caption-Generator-mac.pkg -target /
+          cat /tmp/se-caption-generator-install.log || true
+          APP="/Library/Application Support/SE Caption Generator"
+          CEP="/Library/Application Support/Adobe/CEP/extensions/com.se.captiongenerator"
+          test -L "$CEP"
+          test -f "$CEP/CSXS/manifest.xml"
+          test -f "$CEP/js/main.js"
+          test -f "$APP/ggml-small.bin"
+          test -x "$APP/engine/mac/whisper-cli"
+          test -x "$APP/engine/mac/ffmpeg"
+          test -w "$APP/temp" && test -w "$APP/output"
+          node -e "const c=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));console.log(c);if(!require('fs').existsSync(c.modelPath))process.exit(1)" "$CEP/install-config.json"
+          lipo -info "$APP/engine/mac/whisper-cli" "$APP/engine/mac/ffmpeg"
+          otool -L "$APP/engine/mac/whisper-cli"
+
+      - name: Test - transcribe like the panel does
+        run: |
+          APP="/Library/Application Support/SE Caption Generator"
+          curl -fL --retry 3 -o /tmp/jfk.wav "https://raw.githubusercontent.com/ggml-org/whisper.cpp/$WHISPER_TAG/samples/jfk.wav"
+          "$APP/engine/mac/ffmpeg" -hide_banner -loglevel error -y -i /tmp/jfk.wav -vn -ar 16000 -ac 1 -c:a pcm_s16le "$APP/temp/ci.wav"
+          "$APP/engine/mac/whisper-cli" -m "$APP/ggml-small.bin" -f "$APP/temp/ci.wav" -ojf -of "$APP/temp/ci" \
+              -l auto -bo 2 -bs 2 --dtw small -nfa -sns 2>&1 | grep -E "Metal|GPU|country" | head -8
+          grep -qi "country" "$APP/temp/ci.json"
+          grep -q '"t_dtw"' "$APP/temp/ci.json"
+          echo "Transcription OK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-pkg
+          path: dist/SE-Caption-Generator-mac.pkg
+          compression-level: 0
+
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Whisper model
+        uses: actions/cache@v4
+        with:
+          path: ggml-small.bin
+          key: model-ggml-small-v1
+          enableCrossOsArchive: true
+
+      - name: Download Whisper model
+        run: |
+          if (-not (Test-Path ggml-small.bin)) { curl.exe -fL --retry 3 -o ggml-small.bin $env:MODEL_URL }
+          if ((Get-Item ggml-small.bin).Length -ne [long]$env:MODEL_SIZE) { throw "Model size mismatch" }
+
+      - name: Fetch engine (whisper.cpp + FFmpeg LGPL)
+        run: |
+          New-Item -ItemType Directory -Force engine\win, work | Out-Null
+          Write-Host "whisper.cpp $env:WHISPER_TAG assets:"
+          gh release view $env:WHISPER_TAG -R ggml-org/whisper.cpp --json assets --jq '.assets[].name'
+          gh release download $env:WHISPER_TAG -R ggml-org/whisper.cpp -p 'whisper-bin-x64.zip' -D work
+          Expand-Archive work\whisper-bin-x64.zip work\whisper
+          $cli = Get-ChildItem work\whisper -Recurse -Filter whisper-cli.exe | Select-Object -First 1
+          if (-not $cli) { throw "whisper-cli.exe not in whisper-bin-x64.zip" }
+          Copy-Item $cli.FullName engine\win
+          Copy-Item (Join-Path $cli.DirectoryName '*.dll') engine\win
+
+          $got = $false
+          foreach ($p in @('*-win64-lgpl-7.1.zip', '*-win64-lgpl-7.*.zip', '*master-latest-win64-lgpl.zip')) {
+            gh release download latest -R BtbN/FFmpeg-Builds -p $p -D work\ff 2>$null
+            if ((Get-ChildItem work\ff -Filter *.zip -ErrorAction SilentlyContinue).Count -gt 0) { $got = $true; break }
+          }
+          if (-not $got) { throw "No LGPL FFmpeg build found" }
+          $zip = Get-ChildItem work\ff -Filter *.zip | Select-Object -First 1
+          Write-Host "FFmpeg: $($zip.Name)"
+          Expand-Archive $zip.FullName work\ffx
+          Copy-Item (Get-ChildItem work\ffx -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName engine\win
+          Get-ChildItem engine\win | Format-Table Name, Length
+
+      - name: Build installer
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          $ver = ([xml](Get-Content extension\CSXS\manifest.xml)).ExtensionManifest.ExtensionBundleVersion
+          & $iscc "/DAppVersion=$ver" installer\windows\se-caption-generator.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Test - silent install
+        run: |
+          Start-Process dist\SE-Caption-Generator-windows-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=install.log' -Wait
+          $app = Join-Path $env:APPDATA 'SE Caption Generator'
+          $cep = Join-Path $env:APPDATA 'Adobe\CEP\extensions\com.se.captiongenerator'
+          foreach ($f in @("$cep\CSXS\manifest.xml", "$cep\js\main.js", "$cep\install-config.json", "$app\ggml-small.bin", "$app\engine\win\whisper-cli.exe", "$app\engine\win\ffmpeg.exe", "$app\temp", "$app\output")) {
+            if (-not (Test-Path $f)) { Get-Content install.log -Tail 40; throw "Missing $f" }
+          }
+          node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync(process.argv[1],'utf8').replace(/^﻿/,''));console.log(c);if(!fs.existsSync(c.modelPath))process.exit(1)" "$cep\install-config.json"
+          if ($LASTEXITCODE -ne 0) { throw "install-config.json invalid" }
+          if ((Get-ItemProperty HKCU:\Software\Adobe\CSXS.11).PlayerDebugMode -ne '1') { throw "PlayerDebugMode not set" }
+          Write-Host "Install OK"
+
+      - name: Test - transcribe like the panel does
+        run: |
+          $app = Join-Path $env:APPDATA 'SE Caption Generator'
+          curl.exe -fL --retry 3 -o jfk.wav "https://raw.githubusercontent.com/ggml-org/whisper.cpp/$env:WHISPER_TAG/samples/jfk.wav"
+          & "$app\engine\win\ffmpeg.exe" -hide_banner -loglevel error -y -i jfk.wav -vn -ar 16000 -ac 1 -c:a pcm_s16le "$app\temp\ci.wav"
+          Push-Location "$app\engine\win"
+          & .\whisper-cli.exe -m "$app\ggml-small.bin" -f "$app\temp\ci.wav" -ojf -of "$app\temp\ci" -l auto -bo 2 -bs 2 --dtw small -nfa -sns 2>&1 | Select-String -Pattern 'country|system_info' | Select-Object -First 5
+          Pop-Location
+          $j = Get-Content "$app\temp\ci.json" -Raw
+          if ($j -notmatch '(?i)country') { throw "Transcription failed" }
+          if ($j -notmatch 't_dtw') { throw "No DTW timings" }
+          Write-Host "Transcription OK"
+
+      - name: Test - uninstall
+        run: |
+          $app = Join-Path $env:APPDATA 'SE Caption Generator'
+          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Start-Sleep -Seconds 3
+          $cep = Join-Path $env:APPDATA 'Adobe\CEP\extensions\com.se.captiongenerator'
+          if (Test-Path "$cep\CSXS\manifest.xml") { throw "Extension still installed" }
+          if (Test-Path "$app\ggml-small.bin") { throw "Model still installed" }
+          Write-Host "Uninstall OK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-setup
+          path: dist/SE-Caption-Generator-windows-setup.exe
+          compression-level: 0
+
+  release:
+    name: Publish release
+    needs: [mac, windows]
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create or update release
+        run: |
+          VER="$(sed -n 's/.*ExtensionBundleVersion="\([^"]*\)".*/\1/p' extension/CSXS/manifest.xml | head -1)"
+          TAG="v$VER"
+          (cd dist && sha256sum SE-Caption-Generator-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          bash installer/release-notes.sh "$VER" > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" dist/* --title "SE Caption Generator $VER" --notes-file notes.md --target "$GITHUB_SHA" --latest
+          fi

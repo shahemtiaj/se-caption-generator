@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SE Caption Generator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="brand-mark" title="SE Caption Generator">
+                <img src="assets/logo.svg" alt="SE Caption Generator" width="38" height="38">
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item active" data-tab="generate" title="Generate Captions">
+                    <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    <span>Generate</span>
+                </li>
+                <li class="nav-item" data-tab="style" title="Caption Styling">
+                    <svg viewBox="0 0 24 24"><path d="M4 20h16M7 16l4-11h2l4 11M9 12h6"/></svg>
+                    <span>Style</span>
+                </li>
+                <li class="nav-item" data-tab="animate" title="Animate Text Layers">
+                    <svg viewBox="0 0 24 24"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/><circle cx="15" cy="9" r="3"/></svg>
+                    <span>Animate</span>
+                </li>
+                <li class="nav-item" data-tab="emoji" title="Auto Emoji">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                    <span>Emoji</span>
+                </li>
+                <li class="nav-item" data-tab="timing" title="Timing & Rules">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Timing</span>
+                </li>
+                <li class="nav-item" data-tab="advanced" title="Advanced Settings">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Advanced</span>
+                </li>
+                <li class="nav-item" data-tab="license" title="License Status">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>License</span>
+                </li>
+                <li class="nav-item" data-tab="about" title="About & Diagnostics">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>About</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Viewport -->
+        <main class="main-viewport">
+            
+            <!-- 1. GENERATE TAB -->
+            <section id="tab-generate" class="tab-pane active">
+                <header class="pane-header">
+                    <h1 class="pane-title">SE Caption Generator</h1>
+                    <p class="pane-subtitle">Turn speech into editable After Effects captions.</p>
+                </header>
+
+                <!-- Source Selection Card -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>Source Media</span>
+                        <button id="refresh-comp-btn" class="btn-secondary" title="Refresh Active Composition">↻ Refresh</button>
+                    </div>
+
+                    <div class="form-group">
+                        <select id="source-mode-select">
+                            <option value="comp">Active Composition</option>
+                            <option value="footage">Selected Project Footage</option>
+                            <option value="import">Import Video / Audio File...</option>
+                        </select>
+                        <input type="file" id="file-import-input" accept="video/*,audio/*" style="display:none;">
+                    </div>
+
+                    <div id="comp-info-box" class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Source Item</div>
+                            <div id="comp-title" class="info-value">Detecting...</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Duration</div>
+                            <div id="comp-duration" class="info-value">--:--</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Resolution</div>
+                            <div id="comp-resolution" class="info-value">---- x ----</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Frame Rate</div>
+                            <div id="comp-fps" class="info-value">-- fps</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span style="font-size:11px; color:var(--text-muted);" id="comp-audio">Checking audio...</span>
+                        <button id="import-file-btn" class="btn-secondary" style="font-size:10px; display:none;">Choose File…</button>
+                    </div>
+                    <div id="imported-file-name" style="font-size:11px; color:var(--accent); margin-top:4px; display:none;"></div>
+
+                    <div id="audio-layer-group" class="form-group" style="margin-top:12px; display:none;">
+                        <label class="form-label" for="audio-layer-select">Audio to Transcribe</label>
+                        <select id="audio-layer-select"></select>
+                        <p class="hint">Moved, trimmed and sped-up layers are handled. Precomps are rendered by After Effects first.</p>
+                    </div>
+
+                    <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+                        <div class="toggle-wrapper">
+                            <span>Only the work area</span>
+                            <label class="switch">
+                                <input type="checkbox" id="work-area-toggle">
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Speech Recognition Card -->
+                <div class="card" data-collapsible id="card-speech">
+                    <div class="card-title">
+                        <span>Speech Recognition</span>
+                        <span class="card-summary" id="speech-summary"></span>
+                    </div>
+                    <div class="card-body">
+                    <!-- Transcription Language -->
+                    <div class="form-group">
+                        <label class="form-label" for="gen-language-select">Spoken Language</label>
+                        <select id="gen-language-select">
+                            <option value="auto">Auto Detect</option>
+                            <option value="en">English</option>
+                            <option value="bn">Bangla</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="ar">Arabic</option>
+                            <option value="hi">Hindi</option>
+                            <option value="pt">Portuguese</option>
+                            <option value="it">Italian</option>
+                            <option value="ja">Japanese</option>
+                            <option value="ko">Korean</option>
+                            <option value="zh">Chinese</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="gen-model-select">Speech Model</label>
+                        <select id="gen-model-select"></select>
+                        <p class="hint" id="gen-model-hint">Bigger models are more accurate (especially for Bangla and accents) but slower.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="gen-quality-select">Accuracy</label>
+                        <select id="gen-quality-select">
+                            <option value="best">Best (slower)</option>
+                            <option value="balanced">Balanced</option>
+                            <option value="fast">Fast</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="gen-vocabulary">Names &amp; Special Words</label>
+                        <textarea id="gen-vocabulary" class="word-list-input" rows="2" spellcheck="false" placeholder="e.g. Shah Emtiaj, ShahiZone, After Effects, Dhaka"></textarea>
+                        <p class="hint">Helps the model spell names, brands and jargon correctly.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Precise word timing</span>
+                            <label class="switch"><input type="checkbox" id="gen-precise-toggle" checked><span class="slider-toggle"></span></label>
+                        </div>
+                        <p class="hint">Aligns every word to the audio (DTW). Slightly slower, much better for word animations.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Ignore music &amp; sounds</span>
+                            <label class="switch"><input type="checkbox" id="gen-suppress-toggle" checked><span class="slider-toggle"></span></label>
+                        </div>
+                        <p class="hint">Drops [Music], (laughs) and the "Thanks for watching" lines Whisper invents in silence.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Voice boost (noisy audio)</span>
+                            <label class="switch"><input type="checkbox" id="gen-voiceboost-toggle"><span class="slider-toggle"></span></label>
+                        </div>
+                        <p class="hint">Reduces rumble and background noise before transcribing. Leave off for clean audio.</p>
+                    </div>
+
+                    <div class="form-group" id="gen-vad-group">
+                        <div class="toggle-wrapper">
+                            <span>Skip silence (VAD)</span>
+                            <label class="switch"><input type="checkbox" id="gen-vad-toggle"><span class="slider-toggle"></span></label>
+                        </div>
+                        <p class="hint" id="gen-vad-hint">Faster on long clips with pauses.</p>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:0;">
+                        <div class="toggle-wrapper">
+                            <span>Translate to English</span>
+                            <label class="switch"><input type="checkbox" id="gen-translate-toggle"><span class="slider-toggle"></span></label>
+                        </div>
+                        <p class="hint">Captions in English, whatever language is spoken.</p>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- Caption Configuration Card -->
+                <div class="card" data-collapsible id="card-placement">
+                    <div class="card-title">
+                        <span>Placement &amp; Style</span>
+                        <span class="card-summary" id="placement-summary"></span>
+                    </div>
+                    <div class="card-body">
+
+                    <!-- Active Style Mode Badge -->
+                    <div class="form-group">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="form-label" style="margin-bottom:0;">Style Mode</span>
+                            <span id="gen-active-style-badge" class="badge badge-info" style="font-size:11px; cursor:pointer;" title="Click to view or edit caption style">AE Default</span>
+                        </div>
+                        <div id="gen-active-style-subtext" style="font-size:11px; color:var(--text-muted); margin-top:3px;">Uses your current After Effects Character/Text defaults</div>
+                    </div>
+
+                    <!-- 3. Text Position -->
+                    <div class="form-group" style="margin-top:14px;">
+                        <label class="form-label">Text Position</label>
+                        <div class="segmented-group" id="gen-text-position-group">
+                            <button type="button" class="segment-btn gen-pos-btn" data-pos="top">TOP</button>
+                            <button type="button" class="segment-btn gen-pos-btn" data-pos="center">CENTER</button>
+                            <button type="button" class="segment-btn gen-pos-btn active" data-pos="bottom">BOTTOM</button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Caption Layer Spacing -->
+                    <div class="form-group" style="margin-top:14px; margin-bottom:2px;">
+                        <div class="toggle-wrapper">
+                            <div>
+                                <span class="form-label" style="display:block; margin-bottom:2px;">Caption Layer Spacing</span>
+                                <span id="gen-layer-spacing-status" style="font-size:11px; color:var(--text-muted);">Layer Spacing: OFF</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="gen-layer-spacing-toggle">
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+
+                        <div id="gen-layer-spacing-container" style="display:none; margin-top:10px; padding:10px 12px; background:var(--bg-secondary); border-radius:var(--radius-sm); border:1px solid var(--border-color);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <span style="font-size:12px; font-weight:500;">Spacing</span>
+                                <div style="display:flex; align-items:center; gap:4px;">
+                                    <input type="number" id="gen-layer-spacing-num" min="0" max="200" value="10" style="width:58px; text-align:right; padding:4px 6px; font-size:12px;">
+                                    <span style="font-size:12px; color:var(--text-muted);">px</span>
+                                </div>
+                            </div>
+                            <input type="range" id="gen-layer-spacing-slider" min="0" max="200" value="10">
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- Caption layout (presets, length, lines) -->
+                <div id="gen-layout-section">
+                <div class="card" id="card-presets">
+                    <div class="card-title">Caption Preset</div>
+                    <div class="preset-grid preset-grid-3" id="timing-preset-grid">
+                        <button class="preset-btn" data-preset="reels">Reels / Shorts<span>2 short lines</span></button>
+                        <button class="preset-btn" data-preset="reels1">Reels 1-Line<span>one punchy line</span></button>
+                        <button class="preset-btn" data-preset="word">Word by Word<span>one word at a time</span></button>
+                        <button class="preset-btn" data-preset="youtube">YouTube<span>2 lines, 32 per line</span></button>
+                        <button class="preset-btn" data-preset="tv">TV / Netflix<span>42 per line, 2-frame gap</span></button>
+                        <button class="preset-btn" data-preset="standard">Standard<span>factory defaults</span></button>
+                    </div>
+                    <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">Sets caption length, line layout and the Timing tab rules. Style and text formatting are not changed.</p>
+                </div>
+
+                <div class="card" data-collapsible id="card-length">
+                    <div class="card-title">
+                        <span>Caption Length</span>
+                        <span class="card-summary" id="length-summary"></span>
+                    </div>
+                    <div class="card-body">
+
+                    <div class="form-group">
+                        <div class="form-label">
+                            <span>Max Characters per Caption</span>
+                        </div>
+                        <input type="number" id="timing-max-chars" min="10" max="100" value="32">
+                        <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">Recommended: 28 – 36 characters</p>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="form-label">
+                            <span>Max Words per Caption</span>
+                        </div>
+                        <input type="number" id="timing-max-words" min="1" max="20" value="6">
+                        <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">Recommended: 4 – 8 words</p>
+                    </div>
+                    </div>
+                </div>
+
+                <div class="card" data-collapsible id="card-lines">
+                    <div class="card-title">
+                        <span>Line Layout</span>
+                        <span class="card-summary" id="lines-summary"></span>
+                    </div>
+                    <div class="card-body">
+                    <div class="layout-preview" id="layout-preview" title="How a caption will break into lines with these settings">
+                        <div class="layout-preview-frame"><div class="layout-preview-text" id="layout-preview-text">Sample caption</div></div>
+                        <div class="layout-preview-meta" id="layout-preview-meta"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Maximum Lines per Caption</label>
+                        <select id="adv-max-lines">
+                            <option value="1">1 Line</option>
+                            <option value="2" selected>2 Lines</option>
+                            <option value="3">3 Lines</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="form-label">
+                            <span>Max Characters per Line</span>
+                        </div>
+                        <input type="number" id="timing-max-chars-line" min="0" max="200" value="0">
+                        <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">0 = no limit. Reels/Shorts: 14 – 20 · YouTube/TV: 32 – 42</p>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="form-label">
+                            <span>Max Words per Line</span>
+                        </div>
+                        <input type="number" id="adv-max-words-line" min="0" max="50" value="5">
+                        <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">0 = no limit. Reels/Shorts: 2 – 4 · YouTube/TV: 5 – 8</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Line Break Style</label>
+                        <select id="timing-line-break">
+                            <option value="balanced">Balanced (even line lengths)</option>
+                            <option value="auto">Fewest Lines (break only when needed)</option>
+                            <option value="top">Top Line Longer</option>
+                            <option value="bottom">Bottom Line Longer (Pyramid)</option>
+                        </select>
+                        <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">Lines always break between words, never inside one. Per-caption limits still apply.</p>
+                    </div>
+                    </div>
+                </div>
+
+                </div>
+
+                <!-- Sticky generate bar -->
+                <div class="generate-bar" id="generate-bar">
+                    <div class="toggle-wrapper generate-bar-review">
+                        <span>Review captions before creating layers</span>
+                        <label class="switch">
+                            <input type="checkbox" id="gen-review-toggle">
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                    <div class="generate-bar-buttons">
+                        <button id="generate-captions-btn" class="btn-primary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span id="generate-btn-label">GENERATE CAPTIONS</span>
+                            <span class="gen-btn-progress" id="gen-btn-progress"></span>
+                        </button>
+                        <button id="rebuild-captions-btn" class="btn-secondary" style="display:none;" title="Re-apply the layout and timing rules to the last transcript without running speech recognition again.">
+                            ↻ Rebuild
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Language Result Display -->
+                <div id="language-result-display" class="language-result-pill" style="display:none;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <span id="language-result-text">Detected language: English</span>
+                </div>
+
+                <!-- Progress & Output Area -->
+                <div id="progress-card" class="progress-card">
+                    <div class="progress-header">
+                        <span id="progress-stage-text">Ready</span>
+                        <span id="progress-percent-text">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progress-bar-fill" class="progress-bar"></div>
+                    </div>
+                    <div id="progress-detail-text" class="progress-detail">Ready. Everything runs on this computer.</div>
+
+                    <div class="progress-actions">
+                        <span id="detected-lang-badge" class="badge badge-info" style="display:none; margin-right:auto;">Language: EN</span>
+                        <button id="cancel-job-btn" class="btn-secondary" style="font-size:10px;">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Export Controls -->
+                <div class="card" style="margin-top:16px;">
+                    <div class="card-title">
+                        <span>Subtitle Files</span>
+                        <span class="badge badge-info">Offline</span>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <select id="export-dropdown" style="flex:1;">
+                            <option value="srt">SubRip (.srt)</option>
+                            <option value="vtt">WebVTT (.vtt)</option>
+                            <option value="txt">Plain Text (.txt)</option>
+                            <option value="json">Normalized JSON (.json)</option>
+                        </select>
+                        <button id="export-transcript-btn" class="btn-secondary">Export</button>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-top:10px; align-items:center; justify-content:space-between;">
+                        <span class="hint" style="margin:0;">Have subtitles already? Turn an .srt / .vtt file into caption layers.</span>
+                        <button id="import-srt-btn" class="btn-secondary" style="white-space:nowrap;">Import SRT…</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. CAPTION STYLE TAB -->
+            <section id="tab-style" class="tab-pane">
+                <header class="pane-header">
+                    <h1 class="pane-title">Caption Style</h1>
+                    <p class="pane-subtitle">Font, colours, outline, shadow, box and placement. Animation lives in the Animate tab.</p>
+                </header>
+
+                <!-- Quick Styles -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>Quick Styles</span>
+                        <span class="badge badge-info">1 click</span>
+                    </div>
+                    <div class="style-chip-grid" id="style-quick-grid"></div>
+                    <p class="hint">Sets font, colours, stroke and box. Fonts you don't have installed fall back to your AE default.</p>
+                </div>
+
+                <!-- Style Mode Selector -->
+                <div class="card" style="margin-bottom:14px;">
+                    <div class="card-title">
+                        <span>Style Mode</span>
+                        <span id="style-source-badge" class="badge badge-info">AE Default</span>
+                    </div>
+                    <div class="segmented-group" id="style-source-group">
+                        <button type="button" class="segment-btn style-source-btn active" data-source="ae_default">AE Default</button>
+                        <button type="button" class="segment-btn style-source-btn" data-source="custom">Custom</button>
+                    </div>
+                    <div id="style-mode-description" style="font-size:11px; color:var(--text-muted); margin-top:8px; line-height:1.4;">
+                        Uses your current After Effects Character/Text defaults.
+                    </div>
+                </div>
+
+                <!-- SECTION 1: AE Default Style Mode -->
+                <div id="style-section-ae-default" class="style-section">
+                    <div class="card">
+                        <div class="card-title">
+                            <span>After Effects Character Defaults</span>
+                            <span class="badge badge-success">Native</span>
+                        </div>
+                        <div style="padding:12px; background:rgba(91,140,255,0.06); border:1px solid rgba(91,140,255,0.18); border-radius:var(--radius-sm); margin-bottom:12px;">
+                            <div style="font-size:12px; font-weight:600; color:var(--text-primary); margin-bottom:4px;">
+                                Inheriting Character Panel Defaults
+                            </div>
+                            <div style="font-size:11px; color:var(--text-secondary); line-height:1.5;">
+                                Captions will automatically inherit whichever font family, weight, font size, fill color, stroke, tracking, and leading are currently active in After Effects' Character panel.
+                            </div>
+                        </div>
+                        <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+                            💡 <em>Tip: Configure your desired font, weight, and colors directly in After Effects' Character panel. SE Caption Generator will respect them natively without overriding your styling.</em>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: Custom Typography & Controls -->
+                <div id="style-section-custom" class="style-section" style="display:none;">
+                    <!-- Typography & Color -->
+                    <div class="card">
+                        <div class="card-title">Typography & Color</div>
+                        
+                        <!-- Searchable Font Family Selector with Refresh Button -->
+                        <div class="form-group">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <label class="form-label" style="margin-bottom:0;">Font Family (After Effects)</label>
+                                <button type="button" id="refresh-fonts-btn" class="btn-secondary" style="font-size:10px; padding:2px 8px; display:inline-flex; align-items:center; gap:4px;" title="Reload fonts from After Effects">
+                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                                    ↻ Refresh Fonts
+                                </button>
+                            </div>
+                            <div class="searchable-font-wrapper">
+                                <input type="text" id="font-family-search" placeholder="Type to filter AE fonts (e.g. Montserrat, Inter, Arial)..." autocomplete="off" spellcheck="false">
+                                <div id="font-family-dropdown" class="font-dropdown-list" style="display:none;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Font Style (Weight) -->
+                        <div class="form-group" style="margin-top:10px;">
+                            <label class="form-label" for="font-style-select">Font Style / Weight</label>
+                            <select id="font-style-select">
+                                <option value="Regular">Regular</option>
+                            </select>
+                        </div>
+
+                        <!-- Resolved PostScript Name (with hidden/manual input) -->
+                        <div class="form-group" style="margin-top:8px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="font-size:11px; color:var(--text-muted);">Resolved PostScript Name</span>
+                                <span id="font-postscript-badge" class="font-postscript-badge">--</span>
+                            </div>
+                            <input type="text" id="style-font" value="" style="display:none;">
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-label">
+                                <span>Font Size</span>
+                                <span id="style-font-size-val" class="label-val">48px</span>
+                            </div>
+                            <input type="range" id="style-font-size" min="8" max="400" value="48">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Fill Color</label>
+                            <div class="color-field">
+                                <input type="color" id="style-fill-color" value="#FFFFFF">
+                                <span id="style-fill-color-hex" class="color-hex">#FFFFFF</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="toggle-wrapper">
+                                <span>Text Stroke</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="style-stroke-toggle" checked>
+                                    <span class="slider-toggle"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-label">
+                                <span>Stroke Width</span>
+                                <span id="style-stroke-width-val" class="label-val">4px</span>
+                            </div>
+                            <input type="range" id="style-stroke-width" min="1" max="20" value="4">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Stroke Color</label>
+                            <div class="color-field">
+                                <input type="color" id="style-stroke-color" value="#000000">
+                                <span id="style-stroke-color-hex" class="color-hex">#000000</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-label">
+                                <span>Tracking / Letter Spacing</span>
+                                <span id="style-tracking-val" class="label-val">10</span>
+                            </div>
+                            <input type="range" id="style-tracking" min="-50" max="200" value="10">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Position & Layout (Placement Controls) -->
+                <div class="card" id="style-shadow-card">
+                    <div class="card-title">Shadow &amp; Size</div>
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Scale size to the comp (1080p = 100%)</span>
+                            <label class="switch"><input type="checkbox" id="style-scale-comp" checked><span class="slider-toggle"></span></label>
+                        </div>
+                        <p class="hint">Keeps captions the same relative size in 4K, 1080p or 720p comps.</p>
+                    </div>
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Drop shadow</span>
+                            <label class="switch"><input type="checkbox" id="style-shadow-toggle"><span class="slider-toggle"></span></label>
+                        </div>
+                    </div>
+                    <div id="style-shadow-controls" style="display:none;">
+                        <div class="form-group">
+                            <label class="form-label">Shadow Colour</label>
+                            <div class="color-field"><input type="color" id="style-shadow-color" value="#000000"></div>
+                        </div>
+                        <div class="form-group">
+                            <div class="form-label"><span>Opacity</span><span id="style-shadow-opacity-val" class="label-val">60%</span></div>
+                            <input type="range" id="style-shadow-opacity" min="0" max="100" value="60">
+                        </div>
+                        <div class="form-group">
+                            <div class="form-label"><span>Distance</span><span id="style-shadow-distance-val" class="label-val">4px</span></div>
+                            <input type="range" id="style-shadow-distance" min="0" max="60" value="4">
+                        </div>
+                        <div class="form-group">
+                            <div class="form-label"><span>Softness</span><span id="style-shadow-softness-val" class="label-val">12px</span></div>
+                            <input type="range" id="style-shadow-softness" min="0" max="100" value="12">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="style-placement-card">
+                    <div class="card-title">Alignment & Placement</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Alignment</label>
+                        <div class="segmented-group">
+                            <button class="segment-btn align-btn" data-align="left">Left</button>
+                            <button class="segment-btn align-btn active" data-align="center">Center</button>
+                            <button class="segment-btn align-btn" data-align="right">Right</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Vertical Position</label>
+                        <div class="segmented-group">
+                            <button class="segment-btn pos-btn" data-pos="top">TOP</button>
+                            <button class="segment-btn pos-btn" data-pos="center">CENTER</button>
+                            <button class="segment-btn pos-btn active" data-pos="bottom">BOTTOM</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <div>
+                                <span>Layer Spacing</span>
+                                <div id="style-layer-spacing-status" style="font-size:11px; color:var(--text-muted);">Layer Spacing: OFF</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="style-layer-spacing-toggle">
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                        <div id="style-layer-spacing-container" style="display:none; margin-top:8px;">
+                            <div class="form-label">
+                                <span>Spacing</span>
+                                <span id="style-layer-spacing-val" class="label-val">10px</span>
+                            </div>
+                            <input type="range" id="style-layer-spacing" min="0" max="200" value="10">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Safe Margin</label>
+                        <select id="style-safe-margin">
+                            <option value="5">5% Margin</option>
+                            <option value="10" selected>10% Margin (Standard)</option>
+                            <option value="15">15% Margin</option>
+                            <option value="20">20% Margin</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Background Box</span>
+                            <label class="switch">
+                                <input type="checkbox" id="style-bgbox-toggle">
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="style-bgbox-controls" style="display:none;">
+                        <div class="form-label">
+                            <span>Box Opacity</span>
+                            <span id="style-bg-opacity-val" class="label-val">60%</span>
+                        </div>
+                        <input type="range" id="style-bg-opacity" min="10" max="100" value="60">
+
+                        <label class="form-label" style="margin-top:10px;">Box Color</label>
+                        <div class="color-field">
+                            <input type="color" id="style-bg-color" value="#000000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word Highlighting -->
+            </section>
+
+            <!-- ANIMATE TAB -->
+            <section id="tab-animate" class="tab-pane">
+                <header class="pane-header">
+                    <h1 class="pane-title">Animate Text</h1>
+                    <p class="pane-subtitle">Any text layer, any time - captions or your own titles. Apply, tweak or remove whenever you like.</p>
+                </header>
+
+                <!-- Live preview -->
+                <div class="card preview-card">
+                    <div class="preview-stage" id="anim-preview-stage">
+                        <div class="preview-text" id="anim-preview-text">Your caption text</div>
+                        <div class="preview-timebar"><div class="preview-timebar-fill" id="anim-preview-progress"></div></div>
+                    </div>
+                    <div class="preview-footer">
+                        <span id="anim-preview-source" class="preview-source">Sample text</span>
+                        <div style="display:flex; gap:6px;">
+                            <button class="btn-icon" id="anim-preview-use-layer" title="Preview the selected layer's text and timing">⟳ Use selection</button>
+                            <button class="btn-icon" id="anim-preview-play" title="Pause / play">❚❚</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>Apply To</span>
+                        <button id="anim-refresh-btn" class="btn-secondary" title="Re-check selection">↻ Refresh</button>
+                    </div>
+                    <div class="segmented-group">
+                        <button type="button" class="segment-btn anim-target-btn active" data-target="selected">SELECTED TEXT LAYERS</button>
+                        <button type="button" class="segment-btn anim-target-btn" data-target="all_se">ALL SE CAPTIONS</button>
+                    </div>
+                    <p id="anim-target-info" class="hint" style="margin-top:6px;">Select text layers in the timeline.</p>
+                    <div class="toggle-wrapper" style="margin-top:8px;">
+                        <span>Replace previous SE animations</span>
+                        <label class="switch">
+                            <input type="checkbox" id="anim-replace-toggle" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>Quick Looks</span>
+                        <span class="hint" style="margin:0;">hover to preview</span>
+                    </div>
+                    <div class="preset-grid preset-grid-3" id="anim-preset-grid"></div>
+                </div>
+
+                <div class="card" data-collapsible id="card-anim-in">
+                    <div class="card-title">
+                        <span>In Animation</span>
+                        <span class="card-summary" id="anim-in-summary"></span>
+                    </div>
+                    <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Style</label>
+                            <select id="anim-in-style">
+                            <option value="none">None</option>
+                            <option value="fade">Fade</option>
+                            <option value="slide_up">Slide Up</option>
+                            <option value="slide_down">Slide Down</option>
+                            <option value="slide_left">Slide Left</option>
+                            <option value="slide_right">Slide Right</option>
+                            <option value="drop">Drop In</option>
+                            <option value="rise_blur">Rise + Blur</option>
+                            <option value="pop">Pop / Scale Up</option>
+                            <option value="zoom">Zoom Down (from big)</option>
+                            <option value="stretch">Stretch Up</option>
+                            <option value="flip">Flip</option>
+                            <option value="blur">Blur</option>
+                            <option value="rotate">Rotate</option>
+                            <option value="skew">Skew</option>
+                            <option value="spread">Spread (tracking)</option>
+                            <option value="scramble">Scramble / Decode</option>
+                            <option value="typewriter">Typewriter</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Animate By</label>
+                            <select id="anim-in-by">
+                            <option value="all">Whole Layer</option>
+                            <option value="line">Line by Line</option>
+                            <option value="word">Word by Word</option>
+                            <option value="char">Character by Character</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Easing</label>
+                            <select id="anim-in-easing">
+                            <option value="smooth">Smooth</option>
+                            <option value="inout">Ease In & Out</option>
+                            <option value="overshoot">Overshoot (back)</option>
+                            <option value="elastic">Elastic</option>
+                            <option value="bounce">Bounce</option>
+                            <option value="linear">Linear</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Order</label>
+                            <select id="anim-in-order">
+                            <option value="forward">First to Last</option>
+                            <option value="reverse">Last to First</option>
+                            <option value="center">Center Out</option>
+                            <option value="edges">Edges In</option>
+                            <option value="random">Random</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Duration (frames)</label>
+                            <input type="number" id="anim-in-frames" min="1" max="240" value="12">
+                        </div>
+                        <div class="form-group">
+                            <div class="form-label"><span>Overlap</span><span class="label-val" id="anim-in-overlap-val">60%</span></div>
+                            <input type="range" id="anim-in-overlap" min="0" max="95" value="60">
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="card" data-collapsible id="card-anim-out">
+                    <div class="card-title">
+                        <span>Out Animation</span>
+                        <span class="card-summary" id="anim-out-summary"></span>
+                    </div>
+                    <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Style</label>
+                            <select id="anim-out-style">
+                            <option value="none">None</option>
+                            <option value="fade">Fade</option>
+                            <option value="slide_up">Slide Up</option>
+                            <option value="slide_down">Slide Down</option>
+                            <option value="slide_left">Slide Left</option>
+                            <option value="slide_right">Slide Right</option>
+                            <option value="drop">Fall Away</option>
+                            <option value="rise_blur">Rise + Blur</option>
+                            <option value="pop">Shrink</option>
+                            <option value="zoom">Zoom Up (grow away)</option>
+                            <option value="stretch">Squash</option>
+                            <option value="flip">Flip</option>
+                            <option value="blur">Blur</option>
+                            <option value="rotate">Rotate</option>
+                            <option value="skew">Skew</option>
+                            <option value="spread">Spread (tracking)</option>
+                            <option value="scramble">Scramble Out</option>
+                            <option value="typewriter">Erase</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Animate By</label>
+                            <select id="anim-out-by">
+                            <option value="all">Whole Layer</option>
+                            <option value="line">Line by Line</option>
+                            <option value="word">Word by Word</option>
+                            <option value="char">Character by Character</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Easing</label>
+                            <select id="anim-out-easing">
+                            <option value="smooth">Smooth</option>
+                            <option value="inout">Ease In & Out</option>
+                            <option value="overshoot">Overshoot (back)</option>
+                            <option value="elastic">Elastic</option>
+                            <option value="bounce">Bounce</option>
+                            <option value="linear">Linear</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Order</label>
+                            <select id="anim-out-order">
+                            <option value="forward">First to Last</option>
+                            <option value="reverse">Last to First</option>
+                            <option value="center">Center Out</option>
+                            <option value="edges">Edges In</option>
+                            <option value="random">Random</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Duration (frames)</label>
+                            <input type="number" id="anim-out-frames" min="1" max="240" value="6">
+                        </div>
+                        <div class="form-group">
+                            <div class="form-label"><span>Overlap</span><span class="label-val" id="anim-out-overlap-val">60%</span></div>
+                            <input type="range" id="anim-out-overlap" min="0" max="95" value="60">
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <div class="card" data-collapsible id="card-anim-loop">
+                    <div class="card-title">
+                        <span>Loop (while on screen)</span>
+                        <span class="card-summary" id="anim-loop-summary"></span>
+                    </div>
+                    <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Style</label>
+                            <select id="anim-loop-style">
+                                <option value="none">None</option>
+                                <option value="wave">Wave</option>
+                                <option value="float">Float</option>
+                                <option value="pulse">Pulse</option>
+                                <option value="swing">Swing</option>
+                                <option value="shake">Shake</option>
+                                <option value="flicker">Flicker</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">By</label>
+                            <select id="anim-loop-by">
+                                <option value="char">Character</option>
+                                <option value="word">Word</option>
+                                <option value="line">Line</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Intensity (0 = auto)</label>
+                            <input type="number" id="anim-loop-intensity" min="0" max="200" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Speed</label>
+                            <input type="number" id="anim-loop-speed" min="0.1" max="10" step="0.1" value="1">
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <div class="card" data-collapsible id="card-anim-sync">
+                    <div class="card-title">
+                        <span>Spoken Word Sync</span>
+                        <span class="card-summary" id="anim-sync-summary"></span>
+                    </div>
+                    <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">Mode</label>
+                        <select id="anim-sync-mode">
+                            <option value="none">None</option>
+                            <option value="highlight">Highlight Active Word (colour)</option>
+                            <option value="highlight_pop">Highlight + Pop Active Word</option>
+                            <option value="pop">Pop Active Word (scale only)</option>
+                            <option value="karaoke">Karaoke Fill (colour stays)</option>
+                            <option value="reveal">Reveal Words as Spoken</option>
+                        </select>
+                        <p class="hint">SE captions use the real speech timing saved on each layer. Other text layers are timed evenly.</p>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group" id="anim-sync-color-group">
+                            <label class="form-label">Highlight Colour</label>
+                            <div class="color-field"><input type="color" id="anim-sync-color" value="#5B8CFF"></div>
+                        </div>
+                        <div class="form-group" id="anim-sync-pop-group">
+                            <label class="form-label">Active Word Scale (%)</label>
+                            <input type="number" id="anim-sync-pop" min="100" max="200" value="115">
+                        </div>
+                        <div class="form-group" id="anim-reveal-group">
+                            <label class="form-label">Reveal Style</label>
+                            <select id="anim-reveal-style">
+                                <option value="fade">Fade</option>
+                                <option value="slide_up">Slide Up</option>
+                                <option value="pop">Pop</option>
+                                <option value="blur">Blur</option>
+                                <option value="drop">Drop</option>
+                            </select>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <div class="card" data-collapsible id="card-anim-emph">
+                    <div class="card-title">
+                        <span>Keyword Emphasis</span>
+                        <span class="card-summary" id="anim-emph-summary"></span>
+                    </div>
+                    <div class="card-body">
+                    <div class="toggle-wrapper">
+                        <span>Colour important words</span>
+                        <label class="switch"><input type="checkbox" id="anim-emph-toggle"><span class="slider-toggle"></span></label>
+                    </div>
+                    <div id="anim-emph-controls" style="display:none; margin-top:10px;">
+                        <div class="form-group">
+                            <label class="form-label">Words</label>
+                            <textarea id="anim-emph-words" class="word-list-input" rows="2" spellcheck="false" placeholder="e.g. money, free, secret, mistake*"></textarea>
+                            <p class="hint">Whole words, not case sensitive. Add * for "starts with".</p>
+                        </div>
+                        <div class="toggle-wrapper" style="margin-bottom:10px;">
+                            <span>Also numbers (3, 2026, 50%)</span>
+                            <label class="switch"><input type="checkbox" id="anim-emph-numbers" checked><span class="slider-toggle"></span></label>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Colour</label>
+                                <div class="color-field"><input type="color" id="anim-emph-color" value="#FFD400"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Scale (%)</label>
+                                <input type="number" id="anim-emph-scale" min="50" max="200" value="100">
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <div class="card" data-collapsible id="card-anim-options">
+                    <div class="card-title">
+                        <span>Options</span>
+                        <span class="card-summary" id="anim-options-summary"></span>
+                    </div>
+                    <div class="card-body">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">Slide / Drop Distance (px)</label>
+                        <input type="number" id="anim-distance" min="0" max="2000" value="40">
+                    </div>
+                    </div>
+                </div>
+
+                <div class="generate-bar">
+                    <div class="generate-bar-buttons">
+                        <button id="anim-apply-btn" class="btn-primary">APPLY ANIMATION</button>
+                        <button id="anim-remove-btn" class="btn-danger">Remove</button>
+                    </div>
+                    <p class="hint" style="margin:6px 2px 0;">Remove deletes only animators added by SE Caption Generator. Animations follow the layer when you trim or move it. Cmd/Ctrl+Z undoes either.</p>
+                </div>
+            </section>
+
+            <!-- AUTO EMOJI TAB -->
+            <section id="tab-emoji" class="tab-pane">
+                <header class="pane-header">
+                    <h1 class="pane-title">Auto Emoji</h1>
+                    <p class="pane-subtitle">Emojis picked from what is said, popping in on the spoken word. Works on new and existing captions.</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>Emoji Look</span>
+                        <span id="emoji-style-badge" class="badge badge-info">-</span>
+                    </div>
+                    <div id="emoji-preview-strip" class="emoji-strip"></div>
+                    <p id="emoji-style-note" class="hint" style="margin-top:8px;">-</p>
+                </div>
+
+                <div class="card">
+                    <div class="toggle-wrapper">
+                        <span>Add emojis automatically when generating</span>
+                        <label class="switch">
+                            <input type="checkbox" id="emoji-auto">
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                    <p class="hint" style="margin-top:6px;">With the review step on, you can change or remove each emoji before the layers are made.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Amount &amp; Placement</div>
+                    <div class="form-group">
+                        <label class="form-label">How many</label>
+                        <div class="segmented-group" id="emoji-amount-group">
+                            <button type="button" class="segment-btn emoji-amount-btn" data-value="few">FEW</button>
+                            <button type="button" class="segment-btn emoji-amount-btn active" data-value="balanced">BALANCED</button>
+                            <button type="button" class="segment-btn emoji-amount-btn" data-value="lots">LOTS</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Size (compared to the caption text)</label>
+                        <div class="segmented-group" id="emoji-size-group">
+                            <button type="button" class="segment-btn emoji-size-btn" data-value="s">S</button>
+                            <button type="button" class="segment-btn emoji-size-btn active" data-value="m">M</button>
+                            <button type="button" class="segment-btn emoji-size-btn" data-value="l">L</button>
+                            <button type="button" class="segment-btn emoji-size-btn" data-value="xl">XL</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Position</label>
+                        <div class="segmented-group" id="emoji-position-group">
+                            <button type="button" class="segment-btn emoji-pos-btn active" data-value="above">ABOVE</button>
+                            <button type="button" class="segment-btn emoji-pos-btn" data-value="right">BESIDE</button>
+                            <button type="button" class="segment-btn emoji-pos-btn" data-value="below">BELOW</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Animation</label>
+                        <select id="emoji-anim">
+                            <option value="pop">Pop (bouncy scale + wiggle)</option>
+                            <option value="bounce">Bounce (drops in)</option>
+                            <option value="slide">Slide up</option>
+                            <option value="fade">Fade</option>
+                            <option value="none">None (cut)</option>
+                        </select>
+                    </div>
+                    <div class="toggle-wrapper">
+                        <span>Pop on the spoken word</span>
+                        <label class="switch">
+                            <input type="checkbox" id="emoji-sync" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                    <p class="hint">Off: the emoji appears with its caption.</p>
+                    <div class="toggle-wrapper" style="margin-top:8px;">
+                        <span>Gentle float while visible</span>
+                        <label class="switch">
+                            <input type="checkbox" id="emoji-float">
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Your Keywords</div>
+                    <textarea id="emoji-custom" rows="4" spellcheck="false" placeholder="ShahiZone = 🧡&#10;launch, release = 🚀&#10;টাকা = 💸"></textarea>
+                    <p class="hint" style="margin-top:6px;">One per line: words = emoji. Your keywords always win over the built-in ones.</p>
+                </div>
+
+                <div class="generate-bar">
+                    <div class="generate-bar-buttons">
+                        <button id="emoji-apply-btn" class="btn-primary">ADD EMOJIS TO CAPTIONS</button>
+                        <button id="emoji-remove-btn" class="btn-danger">Remove</button>
+                    </div>
+                    <p id="emoji-target-info" class="hint" style="margin:6px 2px 0;">Adds to the SE captions in the active comp and replaces emojis added before. Cmd/Ctrl+Z undoes it.</p>
+                </div>
+            </section>
+
+            <!-- 3. TIMING TAB -->
+            <section id="tab-timing" class="tab-pane">
+                <header class="pane-header">
+                    <h1 class="pane-title">Timing & Caption Rules</h1>
+                    <p class="pane-subtitle">Frame-accurate timing, gaps and segmentation rhythm. Caption length and line layout are on the Generate tab.</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-title">Frame Boundaries</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Composition Frame Rate</label>
+                        <select id="timing-fps-select">
+                            <option value="auto">Auto (Detect from Comp)</option>
+                            <option value="23.976">23.976 fps</option>
+                            <option value="24">24 fps</option>
+                            <option value="25">25 fps</option>
+                            <option value="29.97">29.97 fps</option>
+                            <option value="30">30 fps</option>
+                            <option value="50">50 fps</option>
+                            <option value="59.94">59.94 fps</option>
+                            <option value="60">60 fps</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Sync Offset (Frames)</label>
+                        <input type="number" id="timing-sync-offset" min="-60" max="60" value="0">
+                        <p class="hint">Nudge every caption earlier (negative) or later (positive). Use Rebuild to apply to existing captions.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Minimum Caption Duration (Frames)</label>
+                        <input type="number" id="timing-min-frames" min="4" max="30" value="12">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Maximum Caption Duration (Frames)</label>
+                        <input type="number" id="timing-max-frames" min="20" max="180" value="60">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Close Gaps Shorter Than (Frames)</label>
+                        <input type="number" id="timing-close-gap" min="0" max="60" value="0">
+                        <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">Holds a caption until the next one when the gap is this short, so captions don't flicker. 0 = off. Try 4 – 8.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Minimum Gap Between Captions (Frames)</label>
+                        <input type="number" id="timing-min-gap" min="0" max="30" value="0">
+                        <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">Always leaves this many empty frames between captions. TV / Netflix: 2. 0 = captions may touch.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Consistency Engine</div>
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Keep Caption Structure Consistent</span>
+                            <label class="switch">
+                                <input type="checkbox" id="timing-consistent-toggle" checked>
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                        <p style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+                            Maintains balanced character count, rhythm, and semantic chunks across split sentences.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. ADVANCED TAB -->
+            <section id="tab-advanced" class="tab-pane">
+                <header class="pane-header">
+                    <h1 class="pane-title">Advanced Settings</h1>
+                    <p class="pane-subtitle">Linguistic cleanup, line balancing, and layer hierarchy.</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-title">Speech & Text Cleaners</div>
+
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Remove Filler Words (um, uh, er, like)</span>
+                            <label class="switch">
+                                <input type="checkbox" id="adv-remove-fillers" checked>
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                        <div id="adv-filler-container" style="margin-top:6px;">
+                            <textarea id="adv-filler-words" class="word-list-input" rows="2" spellcheck="false"></textarea>
+                            <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">Comma separated. Phrases work too (you know, i mean). Add * for "starts with" (umm*).</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Normalize Punctuation</span>
+                            <label class="switch">
+                                <input type="checkbox" id="adv-norm-punct" checked>
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Capitalize Sentences</span>
+                            <label class="switch">
+                                <input type="checkbox" id="adv-cap-sentences" checked>
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Remove Repeated Words</span>
+                            <label class="switch">
+                                <input type="checkbox" id="adv-remove-repeats" checked>
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Preserve Speaker Exact Wording</span>
+                            <label class="switch">
+                                <input type="checkbox" id="adv-preserve-wording">
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Text Formatting</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Text Case</label>
+                        <select id="adv-text-case">
+                            <option value="as_spoken">As Spoken</option>
+                            <option value="upper">UPPERCASE</option>
+                            <option value="lower">lowercase</option>
+                            <option value="title">Title Case</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Punctuation</label>
+                        <select id="adv-punctuation">
+                            <option value="keep">Keep All</option>
+                            <option value="basic">Remove Commas &amp; Periods (keep ? !)</option>
+                            <option value="none">Remove All Punctuation</option>
+                        </select>
+                        <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">Apostrophes and hyphens inside words (don't, well-known) are kept.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Censor Words</div>
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Mask Words in Captions</span>
+                            <label class="switch">
+                                <input type="checkbox" id="adv-censor-toggle">
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="adv-censor-controls" style="display:none;">
+                        <div class="form-group">
+                            <label class="form-label">Words to Mask</label>
+                            <textarea id="adv-censor-words" class="word-list-input" rows="2" spellcheck="false" placeholder="e.g. damn, hell, shit*"></textarea>
+                            <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">Comma separated. Add * for "starts with" (shit* also masks shitty).</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Mask Style</label>
+                            <select id="adv-censor-style">
+                                <option value="first">First letter (d***)</option>
+                                <option value="full">Full (****)</option>
+                                <option value="grawlix">Symbols (#$%&amp;)</option>
+                                <option value="bleep">[bleep]</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Pause Detection</div>
+                    <div class="form-group">
+                        <label class="form-label">Min Pause for New Caption (Frames)</label>
+                        <input type="number" id="adv-min-pause" min="1" max="60" value="8">
+                        <p style="font-size:10px; color:var(--text-muted); margin-top:3px;">A silence at least this long always starts a new caption.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">After Effects Organization</div>
+                    <div class="form-group">
+                        <label class="form-label">Layer Names</label>
+                        <select id="adv-layer-naming">
+                            <option value="text">SE: caption text</option>
+                            <option value="number">SE: 001 - caption text</option>
+                            <option value="timecode">SE: timecode - caption text</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <div class="toggle-wrapper">
+                            <span>Create "SE CAPTIONS" Group Null</span>
+                            <label class="switch">
+                                <input type="checkbox" id="adv-create-folder" checked>
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Maintenance</div>
+                    <div style="display:flex; gap:10px;">
+                        <button id="adv-clear-temp-btn" class="btn-secondary" style="flex:1;">Clear Temporary Files</button>
+                        <button id="adv-reset-settings-btn" class="btn-danger" style="flex:1;">Reset Settings</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. LICENSE TAB -->
+            <section id="tab-license" class="tab-pane">
+                <header class="pane-header">
+                    <h1 class="pane-title">License & Plan</h1>
+                    <p class="pane-subtitle">Manage Gumroad activation, quotas, and Pro status.</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>License Status</span>
+                        <div class="status-indicator">
+                            <div id="lic-status-dot" class="status-dot status-offline"></div>
+                            <span id="lic-status-text">Not Licensed</span>
+                        </div>
+                    </div>
+
+                    <div class="info-grid" style="margin-bottom:14px;">
+                        <div class="info-item">
+                            <div class="info-label">Plan Type</div>
+                            <div id="lic-type-text" class="info-value">NONE</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Daily Usage</div>
+                            <div id="lic-usage-text" class="info-value">--</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Gumroad License Key</label>
+                        <input type="text" id="lic-key-input" placeholder="e.g. XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX">
+                        
+                        <!-- Polished Error Box with Technical Details Accordion -->
+                        <div id="lic-error-box" style="display:none; margin-top:8px;">
+                            <div id="lic-error-msg" style="font-size:12px; font-weight:500; color:var(--danger);"></div>
+                            <div id="lic-tech-toggle" style="font-size:10px; color:var(--text-muted); cursor:pointer; margin-top:4px; text-decoration:underline;">Show technical details</div>
+                            <div id="lic-tech-details" style="display:none; font-family:monospace; font-size:10px; color:var(--text-muted); background:var(--bg-input); padding:8px; border-radius:4px; margin-top:4px; word-break:break-all; border:1px solid var(--border-color);"></div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:8px; margin-top:14px;">
+                        <button id="lic-activate-btn" class="btn-primary" style="flex:1;">Activate License</button>
+                        <button id="lic-deactivate-btn" class="btn-danger" style="display:none; flex:1;">Deactivate License</button>
+                    </div>
+
+                    <div style="margin-top:16px; padding:12px; background:var(--bg-secondary); border-radius:var(--radius-sm); font-size:11px; color:var(--text-muted); line-height:1.5;">
+                        <strong style="color:var(--text-secondary);">Gumroad Product:</strong><br>
+                        SE Caption Generator Pro (Product ID: <code style="color:var(--accent);">g4D7tyQ-Jywr3nfpmYgJdw==</code>). Enter the license key sent to your email after purchasing on Gumroad.
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. ABOUT TAB -->
+            <section id="tab-about" class="tab-pane">
+                <header class="pane-header">
+                    <h1 class="pane-title">About SE Caption Generator</h1>
+                    <p class="pane-subtitle">Professional local AI captions for Adobe After Effects.</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-title">System Overview</div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Version</div>
+                            <div class="info-value">1.2.0</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Whisper Model</div>
+                            <div class="info-value" id="about-model">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Engine</div>
+                            <div class="info-value" id="about-engine">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Computer</div>
+                            <div class="info-value" id="about-platform">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Diagnostics</div>
+                    <div style="font-size:11px; color:var(--text-secondary); margin-bottom:12px; display:flex; flex-direction:column; gap:4px;">
+                        <div>Whisper Executable: <strong id="diag-whisper-status" style="color:var(--accent);">Checking...</strong></div>
+                        <div>FFmpeg Executable: <strong id="diag-ffmpeg-status" style="color:var(--accent);">Checking...</strong></div>
+                        <div>Local Model File: <strong id="diag-model-status" style="color:var(--accent);">Checking...</strong></div>
+                        <div>AE Host Connection: <strong id="diag-ae-status" style="color:var(--accent);">Checking...</strong></div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <button id="diag-test-whisper" class="btn-secondary">Test Whisper</button>
+                        <button id="diag-test-ffmpeg" class="btn-secondary">Test FFmpeg</button>
+                        <button id="diag-test-ae" class="btn-secondary">Test AE Connection</button>
+                        <button id="diag-open-logs" class="btn-secondary">View Local Logs</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Upgrade Modal -->
+    <div id="upgrade-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 class="modal-title">Unlock Unlimited Captions</h3>
+            <p id="upgrade-modal-reason" class="modal-body">
+                Upgrade to SE Caption Generator Pro for unlimited video length, unlimited daily generations, and unrestricted caption limits.
+            </p>
+            <div class="modal-actions">
+                <button id="close-upgrade-modal" class="btn-secondary">Dismiss</button>
+                <button id="upgrade-enter-lic-btn" class="btn-secondary">Enter License</button>
+                <button id="upgrade-get-pro-btn" class="btn-primary" style="width:auto; padding:7px 14px;">Get Pro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Duplicate Captions Modal -->
+    <div id="duplicate-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 class="modal-title">Existing Captions Detected</h3>
+            <p class="modal-body">
+                Existing SE Caption Generator layers were detected in this composition. What would you like to do?
+            </p>
+            <div class="modal-actions">
+                <button id="dup-cancel-btn" class="btn-secondary">Cancel</button>
+                <button id="dup-add-btn" class="btn-secondary">Add Below</button>
+                <button id="dup-replace-btn" class="btn-primary" style="width:auto; padding:7px 14px;">Replace Existing</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Caption Review Modal -->
+    <div id="review-modal" class="modal-overlay">
+        <div class="modal-card review-card">
+            <div class="review-header">
+                <h3 class="modal-title" style="margin-bottom:0;">Review Captions</h3>
+                <span id="review-count" class="badge badge-info">0 captions</span>
+            </div>
+            <p class="modal-body" style="margin-bottom:10px;">
+                Edit the text, then create the layers. Click a timecode to jump there in After Effects.
+                Split uses the text cursor position.
+            </p>
+            <div id="review-list" class="review-list"></div>
+            <div class="modal-actions" style="margin-top:12px;">
+                <button id="review-undo-btn" class="btn-secondary" style="margin-right:auto;">Undo</button>
+                <button id="review-cancel-btn" class="btn-secondary">Cancel</button>
+                <button id="review-confirm-btn" class="btn-primary" style="width:auto; padding:7px 14px;">Create Layers</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emoji picker (review list) -->
+    <div id="emoji-picker" class="emoji-picker" style="display:none;">
+        <input type="text" id="emoji-picker-search" placeholder="Search emoji (money, fire, love...)" autocomplete="off">
+        <div class="emoji-picker-label" id="emoji-picker-label">Suggested</div>
+        <div id="emoji-picker-grid" class="emoji-picker-grid"></div>
+        <div class="emoji-picker-actions">
+            <button type="button" id="emoji-picker-none" class="btn-secondary">No emoji</button>
+            <button type="button" id="emoji-picker-close" class="btn-secondary">Close</button>
+        </div>
+    </div>
+
+    <!-- Hidden Preset Utility Target -->
+    <button id="save-custom-preset-btn" style="display:none;"></button>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts Loading Sequence -->
+    <script src="js/CSInterface.js"></script>
+    <script src="js/bridge.js"></script>
+    <script src="js/normalizer.js"></script>
+    <script src="js/segmentation.js"></script>
+    <script src="js/timing.js"></script>
+    <script src="js/presets.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/emoji.js"></script>
+    <script src="js/review.js"></script>
+    <script src="js/preview.js"></script>
+    <script src="js/diagnostics.js"></script>
+    <script src="js/license.config.js"></script>
+    <script src="js/license.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+SE Caption Generator - Changelog
+================================
+
+1.2.0 (November 2026)
+---------------------
+Auto Emoji (new Emoji tab)
+- Emojis picked automatically from what is said: 140+ keyword groups in English,
+  Bangla and Hindi, phrases ("heavy lifting" -> flexed arm), money amounts, plurals
+  and word endings, plus your own "word = emoji" keywords (they always win).
+- Amount (Few / Balanced / Lots) with spacing rules, no repeats close together.
+- Pops in on the spoken word and leaves with its caption (always visible long enough).
+- Size S-XL relative to the caption text; Above / Beside / Below - an emoji never
+  leaves the frame (Beside a very wide caption moves it above).
+- Animations: Pop, Bounce, Slide up, Fade, None; optional gentle float.
+- Emoji layers are parented to their caption, so they move with it.
+- Review list: an emoji button on every caption to change, search or remove it.
+- Works on existing captions (generated or imported SRT) any time; Remove takes
+  them off. Replacing captions also replaces their emojis.
+- macOS: real Apple emoji drawn on the user's Mac from the system font (Apple's
+  artwork is not shipped). Windows: Microsoft Fluent 3D emoji (MIT licence),
+  320 bundled, the rest downloaded once and cached.
+
+1.1.0 (November 2026)
+---------------------
+Fixes from testing inside After Effects 2024 (macOS)
+- Smarter caption breaks: captions no longer end on "in / to / the / my / and..."
+  (English, Bangla, Hindi and more), prefer breaking after commas and pauses, keep
+  numbers with their word ("10 to 20 years") and don't strand a clause tail
+  ("| out, waiting"). All length, line and duration limits still apply.
+- Apply / Remove on many layers no longer leaves every layer twirled open in the
+  timeline; your layer selection is kept.
+- The Generate button now shows the current stage and percentage, and "Applying..."
+  / the closing review list appear before After Effects gets busy.
+- Review list timecodes use the After Effects format (0:00:01:14).
+- Subtitle export uses the caption layers in the comp, so text and timing edits made
+  in After Effects are included (and it works after reopening the panel).
+- Cancel only shows while a job runs; cancelling no longer shows an error.
+- Project names with spaces show correctly in diagnostics.
+
+Accuracy
+- Precise word timing (DTW alignment) with automatic fallback if a run fails.
+- Bangla / Hindi / Arabic / CJK text no longer shows broken characters (word text
+  now comes from Whisper's complete segment text, timing from its tokens).
+- [Music], (laughs), repeated loops and low-confidence "Thanks for watching"
+  hallucinations are removed.
+- Word end times are tightened, so captions don't hang on screen after speech.
+- "Names & Special Words" vocabulary prompt; Translate to English; Voice boost
+  (noise reduction); optional Silero VAD "Skip silence".
+- Audio layer picker. Moved, trimmed and time-stretched layers are mapped onto the
+  comp correctly. Precomps / time-remapped layers / whole comp mix are rendered by AE.
+- "Only the work area" option. Sync offset (frames).
+
+Animation (Animate tab)
+- New engine built on expression selectors: animations follow the layer when you
+  trim or move it.
+- Easing: Smooth, Ease In & Out, Overshoot, Elastic, Bounce, Linear.
+- Order: First-Last, Last-First, Center Out, Edges In, Random. Overlap control.
+- New styles: Drop, Rise + Blur, Stretch, Flip, Skew, Scramble/Decode.
+- Loops while visible: Wave, Float, Pulse, Swing, Shake, Flicker.
+- Keyword emphasis (colour/scale listed words and numbers).
+- Smoother spoken-word sync (highlight, pop, karaoke, reveal).
+- Live animation preview in the panel; hover a Quick Look to preview it.
+- 15 Quick Looks.
+
+- Speech Model picker: drop larger whisper.cpp models (e.g. ggml-large-v3-turbo)
+  next to ggml-small.bin and choose them in the panel (big accuracy gain for Bangla).
+- Windows: non-Latin folder names are passed to the engine as short paths; a
+  vocabulary the Windows code page can't carry is cleaned instead of garbled.
+
+Workflow & design
+- Panel follows After Effects' brightness setting; neutral AE-style greys.
+- Collapsible sections with one-line summaries; sticky Generate / Apply bar.
+- Live line-layout preview while you change characters/words per line.
+- Quick Styles in the Style tab; drop shadow; size scales with comp resolution.
+- Import SRT / VTT as caption layers. Export uses a save dialog.
+- Layer naming options (text, numbered, timecode).
+- Native file picker for Import; clearer error messages; ETA while transcribing.
+- Each comp remembers its last transcript, so Rebuild works after a restart and
+  never uses another comp's transcript.
+- About tab shows the real model, engine (Metal GPU / CPU) and computer.
+
+Fixes
+- Pro licenses are re-verified silently in the background (no more re-entering
+  the key after 7 days); re-checks no longer increase the Gumroad use count.
+  Optional activation limit (MAX_ACTIVATIONS in license.config.js).
+- "Get Pro" button opened nothing.
+- Stale comp info when switching comps; muted layers used as audio.
+- Log file is size-limited; faster path lookups; font size up to 400 px.
+- Windows package now ships only the engine files that are needed.
+- Animation engine looks up AE properties defensively (works if match names differ
+  between AE versions); live preview idles when the Animate tab isn't visible;
+  layout preview stays fast on long transcripts; SRT line breaks use CRLF.
+
+1.0.0 (October 2026)
+--------------------
+- First release (Windows).

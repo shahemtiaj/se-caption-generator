@@ -1,0 +1,18 @@
+# Models and engine binaries (downloaded / built by CI)
+*.bin
+engine/
+dist/
+work/
+
+# Runtime folders
+temp/
+output/
+extension/install-config.json
+
+# Local only
+_backup*/
+_to_delete/
+Claude outputs/
+.DS_Store
+Thumbs.db
+*.log

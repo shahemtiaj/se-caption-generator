@@ -1,0 +1,60 @@
+#!/bin/bash
+# SE Caption Generator - macOS package postinstall (runs as root)
+# Payload is already in /Library/Application Support/SE Caption Generator.
+
+APP_ROOT="/Library/Application Support/SE Caption Generator"
+BUNDLE_ID="com.se.captiongenerator"
+CEP_SYSTEM="/Library/Application Support/Adobe/CEP/extensions"
+LOG="/tmp/se-caption-generator-install.log"
+
+log() { echo "$(date '+%H:%M:%S') $*" | tee -a "$LOG"; }
+log "postinstall start"
+
+# 1. Engine binaries executable, no quarantine, writable work folders for every user
+chmod 755 "$APP_ROOT/engine/mac/"* 2>/dev/null
+xattr -dr com.apple.quarantine "$APP_ROOT" 2>/dev/null || true
+mkdir -p "$APP_ROOT/temp" "$APP_ROOT/output"
+chmod 1777 "$APP_ROOT/temp" "$APP_ROOT/output"
+chmod +x "$APP_ROOT/Uninstall SE Caption Generator.command" 2>/dev/null
+
+# 2. Tell the panel where model + engine live
+cat > "$APP_ROOT/extension/install-config.json" <<JSON
+{"rootDir":"$APP_ROOT","engineDir":"$APP_ROOT/engine/mac","modelPath":"$APP_ROOT/ggml-small.bin","installedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","installer":"pkg"}
+JSON
+chmod 644 "$APP_ROOT/extension/install-config.json"
+
+# 3. Register the extension for all users (system CEP folder)
+mkdir -p "$CEP_SYSTEM"
+rm -rf "$CEP_SYSTEM/$BUNDLE_ID"
+ln -s "$APP_ROOT/extension" "$CEP_SYSTEM/$BUNDLE_ID"
+log "linked $CEP_SYSTEM/$BUNDLE_ID"
+
+# 4. Per-user steps for the person who is logged in
+CONSOLE_USER="$(stat -f%Su /dev/console 2>/dev/null)"
+if [ -n "$CONSOLE_USER" ] && [ "$CONSOLE_USER" != "root" ] && [ "$CONSOLE_USER" != "loginwindow" ]; then
+    USER_HOME="$(dscl . -read "/Users/$CONSOLE_USER" NFSHomeDirectory 2>/dev/null | awk '{print $2}')"
+    [ -z "$USER_HOME" ] && USER_HOME="/Users/$CONSOLE_USER"
+    USER_UID="$(id -u "$CONSOLE_USER")"
+
+    # An older per-user copy (zip installer) would shadow the new one: remove it.
+    # For a symlink only the link is removed, never the folder it points to.
+    OLD="$USER_HOME/Library/Application Support/Adobe/CEP/extensions/$BUNDLE_ID"
+    if [ -L "$OLD" ]; then
+        rm -f "$OLD" && log "removed old per-user link $OLD"
+    elif [ -d "$OLD" ]; then
+        rm -rf "$OLD" && log "removed old per-user copy $OLD"
+    fi
+
+    # Allow unsigned CEP panels (PlayerDebugMode) for After Effects CC 2019 - 2026+
+    for v in 9 10 11 12 13 14 15 16 17 18; do
+        launchctl asuser "$USER_UID" sudo -u "$CONSOLE_USER" defaults write "com.adobe.CSXS.$v" PlayerDebugMode 1 2>/dev/null
+    done
+    # cfprefsd caches preferences; restart the user's instance so AE sees the change
+    pkill -u "$USER_UID" cfprefsd 2>/dev/null || true
+    log "PlayerDebugMode set for $CONSOLE_USER"
+else
+    log "no console user ($CONSOLE_USER); PlayerDebugMode not set"
+fi
+
+log "postinstall done"
+exit 0
