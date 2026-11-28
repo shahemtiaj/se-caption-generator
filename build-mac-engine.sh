@@ -57,7 +57,7 @@ for arch in $ARCHS; do
         "${X86_FLAGS[@]+"${X86_FLAGS[@]}"}" \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_OSX_ARCHITECTURES="$arch" \
-        -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
+        -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
         -DBUILD_SHARED_LIBS=OFF \
         -DGGML_NATIVE=OFF \
         -DGGML_METAL=ON \

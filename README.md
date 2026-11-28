@@ -27,7 +27,7 @@
 
 | Platform | Installer |
 |---|---|
-| macOS 11+ (Apple Silicon & Intel) | [SE-Caption-Generator-mac.pkg](https://github.com/shahemtiaj/se-caption-generator/releases/latest/download/SE-Caption-Generator-mac.pkg) |
+| macOS 12+ (Apple Silicon & Intel) | [SE-Caption-Generator-mac.pkg](https://github.com/shahemtiaj/se-caption-generator/releases/latest/download/SE-Caption-Generator-mac.pkg) |
 | Windows 10/11 (64-bit) | [SE-Caption-Generator-windows-setup.exe](https://github.com/shahemtiaj/se-caption-generator/releases/latest/download/SE-Caption-Generator-windows-setup.exe) |
 
 1. Quit After Effects and run the installer.
