@@ -81,9 +81,6 @@ Type: files; Name: "{userappdata}\Adobe\CEP\extensions\{#BundleId}\install-confi
 Type: dirifempty; Name: "{userappdata}\Adobe\CEP\extensions\{#BundleId}"
 
 [Code]
-const
-  FILE_ATTRIBUTE_REPARSE_POINT = $400;
-
 function CepTarget(): String;
 begin
   Result := ExpandConstant('{userappdata}\Adobe\CEP\extensions\{#BundleId}');

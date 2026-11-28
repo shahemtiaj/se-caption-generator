@@ -100,25 +100,26 @@ jobs:
           if (-not (Test-Path ggml-small.bin)) { curl.exe -fL --retry 3 -o ggml-small.bin $env:MODEL_URL }
           if ((Get-Item ggml-small.bin).Length -ne [long]$env:MODEL_SIZE) { throw "Model size mismatch" }
 
-      - name: Fetch engine (whisper.cpp + FFmpeg LGPL)
+      - name: Build engine (whisper.cpp + FFmpeg LGPL)
         run: |
           New-Item -ItemType Directory -Force engine\win, work | Out-Null
-          # Prebuilt Windows binaries: the pinned tag if it has them, else the newest release that does
-          $rels = gh api "repos/ggml-org/whisper.cpp/releases?per_page=20" | ConvertFrom-Json
-          foreach ($r in $rels | Select-Object -First 6) { Write-Host "$($r.tag_name): $(($r.assets | ForEach-Object name) -join ', ')" }
-          $rel = $rels | Where-Object { $_.tag_name -eq $env:WHISPER_TAG -and ($_.assets.name -contains 'whisper-bin-x64.zip') } | Select-Object -First 1
-          if (-not $rel) { $rel = $rels | Where-Object { $_.assets.name -contains 'whisper-bin-x64.zip' } | Select-Object -First 1 }
-          if (-not $rel) { throw "No whisper.cpp release with whisper-bin-x64.zip" }
-          Write-Host "Using whisper.cpp $($rel.tag_name) for Windows"
-          gh release download $rel.tag_name -R ggml-org/whisper.cpp -p 'whisper-bin-x64.zip' -D work
-          Expand-Archive work\whisper-bin-x64.zip work\whisper
-          $cli = Get-ChildItem work\whisper -Recurse -Filter whisper-cli.exe | Select-Object -First 1
-          if (-not $cli) { throw "whisper-cli.exe not in whisper-bin-x64.zip" }
+          # whisper-cli from the same whisper.cpp tag as the Mac build. CPU backends are
+          # loaded at run time, so each PC gets the fastest variant it supports.
+          git clone --depth 1 --branch $env:WHISPER_TAG https://github.com/ggml-org/whisper.cpp.git work\whisper.cpp
+          cmake -S work\whisper.cpp -B work\wb -A x64 `
+            -DBUILD_SHARED_LIBS=ON -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_NATIVE=OFF `
+            -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF -DWHISPER_SDL2=OFF
+          if ($LASTEXITCODE -ne 0) { throw "cmake configure failed" }
+          cmake --build work\wb --config Release -j 4
+          if ($LASTEXITCODE -ne 0) { throw "whisper.cpp build failed" }
+          $cli = Get-ChildItem work\wb -Recurse -Filter whisper-cli.exe | Select-Object -First 1
+          if (-not $cli) { throw "whisper-cli.exe was not built" }
           Copy-Item $cli.FullName engine\win
           Copy-Item (Join-Path $cli.DirectoryName '*.dll') engine\win
+          & engine\win\whisper-cli.exe --help 2>&1 | Select-Object -First 2
 
           $got = $false
-          foreach ($p in @('*-win64-lgpl-7.1.zip', '*-win64-lgpl-7.*.zip', '*master-latest-win64-lgpl.zip')) {
+          foreach ($p in @('*-win64-lgpl-8.*.zip', '*-win64-lgpl-7.*.zip', '*master-latest-win64-lgpl.zip')) {
             gh release download latest -R BtbN/FFmpeg-Builds -p $p -D work\ff 2>$null
             if ((Get-ChildItem work\ff -Filter *.zip -ErrorAction SilentlyContinue).Count -gt 0) { $got = $true; break }
           }

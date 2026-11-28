@@ -109,7 +109,8 @@ lipo -info "$OUT/whisper-cli"
 lipo -info "$OUT/ffmpeg"
 
 # Only system libraries/frameworks are allowed, otherwise it breaks on other Macs
-if otool -L "$OUT/whisper-cli" | tail -n +2 | grep -vE '^[[:space:]]*(/usr/lib/|/System/Library/)' | grep -q .; then
+# (only indented lines are libraries; fat binaries also print "(architecture x):" headers)
+if otool -L "$OUT/whisper-cli" | grep -E '^[[:space:]]' | grep -vE '^[[:space:]]*(/usr/lib/|/System/Library/)' | grep -q .; then
     otool -L "$OUT/whisper-cli"
     die "whisper-cli links to non-system libraries (see above)."
 fi
